@@ -57,6 +57,17 @@ app.MapGet("/slow", async (ILogger<Program> logger, CancellationToken ct) =>
     return "done";
 });
 
+// Throws, used in an exercise about debugging breakpoints
+app.MapGet("/debug/{n:int}", (int n) =>
+{
+    int total = 0;
+    for (int i = 1; i <= n; i++) 
+        total += 100 / (n - i);
+    return total;
+});
+
+app.MapGet("/secret", (IConfiguration config) => config["Demo:Key"]);
+
 app.Run();
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
