@@ -8,7 +8,7 @@ public static class RosterFile
     public static async Task SaveAsync(string path, IEnumerable<Player> players, CancellationToken ct)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        if (players is null) throw new ArgumentNullException(nameof(players));
+        ArgumentNullException.ThrowIfNull(players);
 
         await File.WriteAllTextAsync(path, JsonConvert.SerializeObject(players), ct);
     }
