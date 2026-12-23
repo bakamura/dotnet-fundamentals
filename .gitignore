@@ -475,3 +475,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# JSON names for the App runs
+roster.json
+broken.json
