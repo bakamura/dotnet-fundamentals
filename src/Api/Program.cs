@@ -3,21 +3,25 @@ using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddProblemDetails();
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false); // dev matches prod
+builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<SingletonId>();
 builder.Services.AddScoped<ScopedId>();
 builder.Services.AddTransient<TransientId>();
 builder.Services.Configure<GameOptions>(builder.Configuration.GetSection("Game"));
-builder.Services.AddHostedService<Ticker>();
+// builder.Services.AddHostedService<Ticker>();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.MapControllers();
+if (app.Environment.IsDevelopment()) app.MapOpenApi();
 app.UseHttpsRedirection();
+
+#region Phase 0
 
 var summaries = new[]
 {
@@ -61,16 +65,23 @@ app.MapGet("/slow", async (ILogger<Program> logger, CancellationToken ct) =>
 app.MapGet("/debug/{n:int}", (int n) =>
 {
     int total = 0;
-    for (int i = 1; i <= n; i++) 
+    for (int i = 1; i <= n; i++)
         total += 100 / (n - i);
     return total;
 });
 
 app.MapGet("/secret", (IConfiguration config) => config["Demo:Key"]);
 
-app.Run();
+#endregion
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+#region Phase 1
+
+app.MapPost("/min/echo", (EchoRequest echoRequest) => echoRequest);
+
+app.MapGet("/min/echo/constrained/{id:int}", (int id) => id);
+
+app.MapGet("/min/echo/unconstrained/{id}", (int id) => id);
+
+#endregion
+
+app.Run();
